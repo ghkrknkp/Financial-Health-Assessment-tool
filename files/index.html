@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Financial Health Analyzer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { 
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        h1 { font-size: 32px; margin-bottom: 10px; }
+        .subtitle { opacity: 0.9; font-size: 16px; }
+        .content { padding: 30px; }
+        .upload-section { 
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .upload-section h3 { 
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        .file-label {
+            display: inline-block;
+            padding: 12px 30px;
+            background: white;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+        .file-label:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+        .file-name {
+            display: block;
+            margin: 10px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        button { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        button:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .loading { 
+            display: none;
+            color: #667eea;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+        .results { 
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h2 { 
+            color: #2c3e50;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .metric { 
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            transition: transform 0.2s;
+        }
+        .metric:hover {
+            transform: translateY(-5px);
+        }
+        .metric.negative {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .metric.positive {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        .metric-label { 
+            font-size: 13px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .metric-value { 
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .insights { 
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            line-height: 1.8;
+            color: #2c3e50;
+            border-left: 4px solid #667eea;
+        }
+        .expense-list {
+            list-style: none;
+            background: #f8f9fa;
+            padding: 20px 25px;
+            border-radius: 10px;
+        }
+        .expense-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .expense-list li:last-child {
+            border-bottom: none;
+        }
+        .expense-category {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .expense-amount {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 18px;
+        }
+        .download-sample {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .download-sample a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .download-sample a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Financial Health Assessment Tool</h1>
+            <p class="subtitle">AI-Powered Financial Analysis for SMEs</p>
+        </div>
+        
+        <div class="content">
+            <div class="upload-section">
+                <h3>Upload Your Transaction Data</h3>
+                <label for="fileInput" class="file-label">
+                    📁 Choose CSV File
+                </label>
+                <input type="file" id="fileInput" accept=".csv" onchange="updateFileName()">
+                <span class="file-name" id="fileName"></span>
+                <br>
+                <button onclick="analyzeData()" id="analyzeBtn">🚀 Analyze Finances</button>
+                <p class="loading" id="loading">⏳ Analyzing your data with AI...</p>
+                <p class="download-sample">
+                    Need a sample? <a href="../data/sample_transactions.csv" download>Download sample CSV</a>
+                </p>
+            </div>
+            
+            <div class="results" id="results">
+                <h2>💰 Financial Summary</h2>
+                <div class="metrics-grid" id="metrics"></div>
+                
+                <h2>🤖 AI-Powered Insights</h2>
+                <div class="insights" id="insights"></div>
+                
+                <h2>📈 Expense Breakdown</h2>
+                <ul class="expense-list" id="expenses"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateFileName() {
+            const fileInput = document.getElementById('fileInput');
+            const fileName = document.getElementById('fileName');
+            if (fileInput.files.length > 0) {
+                fileName.textContent = '✓ ' + fileInput.files[0].name;
+            }
+        }
+
+        async function analyzeData() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('⚠️ Please select a CSV file first');
+                return;
+            }
+            
+            const loading = document.getElementById('loading');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            loading.style.display = 'block';
+            analyzeBtn.disabled = true;
+            analyzeBtn.textContent = 'Analyzing...';
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data);
+                    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert('❌ Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('❌ Error connecting to server. Make sure the backend is running on http://localhost:5000');
+                console.error(error);
+            } finally {
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = '🚀 Analyze Finances';
+            }
+        }
+        
+        function displayResults(data) {
+            const summary = data.summary;
+            
+            // Show metrics
+            const profitClass = summary.net_profit >= 0 ? 'positive' : 'negative';
+            const metricsHtml = `
+                <div class="metric">
+                    <div class="metric-label">Total Income</div>
+                    <div class="metric-value">₹${summary.total_income.toLocaleString('en-IN')}</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Total Expenses</div>
+                    <div class="metric-value">₹${summary.total_expense.toLocaleString('en-IN')}</div>
+                </div>
+                <div class="metric ${profitClass}">
+                    <div class="metric-label">Net Profit</div>
+                    <div class="metric-value">₹${summary.net_profit.toLocaleString('en-IN')}</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Profit Margin</div>
+                    <div class="metric-value">${summary.profit_margin.toFixed(2)}%</div>
+                </div>
+            `;
+            
+            document.getElementById('metrics').innerHTML = metricsHtml;
+            document.getElementById('insights').textContent = data.ai_insights;
+            
+            // Expense breakdown
+            let expenseHtml = '';
+            const sortedExpenses = Object.entries(summary.expense_breakdown)
+                .sort((a, b) => b[1] - a[1]);
+            
+            for (const [category, amount] of sortedExpenses) {
+                expenseHtml += `
+                    <li>
+                        <span class="expense-category">${category}</span>
+                        <span class="expense-amount">₹${amount.toLocaleString('en-IN')}</span>
+                    </li>
+                `;
+            }
+            document.getElementById('expenses').innerHTML = expenseHtml;
+            
+            document.getElementById('results').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

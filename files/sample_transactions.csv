@@ -1,0 +1,11 @@
+date,category,description,amount,type
+2024-01-15,Revenue,Product Sales,50000,income
+2024-01-20,Expense,Raw Materials,15000,expense
+2024-01-25,Expense,Salaries,20000,expense
+2024-02-10,Revenue,Service Income,35000,income
+2024-02-15,Expense,Rent,10000,expense
+2024-02-20,Expense,Utilities,3000,expense
+2024-03-05,Revenue,Product Sales,60000,income
+2024-03-10,Expense,Marketing,5000,expense
+2024-03-15,Revenue,Product Sales,45000,income
+2024-03-20,Expense,Raw Materials,18000,expense
